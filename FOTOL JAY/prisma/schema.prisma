@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STANDARD
+  VIP
+  MODERATOR
+  ADMIN
+}
+
+enum ProductStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  PRODUCT_SUBMITTED
+  PRODUCT_APPROVED
+  PRODUCT_REJECTED
+  REPUBLISH_REMINDER
+  NEW_MESSAGE
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  password  String?
+  role      UserRole @default(STANDARD)
+  googleId  String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products     Product[]
+  notifications Notification[]
+  moderations  Moderation[]
+
+  @@map("users")
+}
+
+model Product {
+  id                String        @id @default(cuid())
+  title             String        @db.VarChar(100)
+  description       String        @db.Text
+  category          String        @db.VarChar(50)
+  price             Float
+  images            Json // Array of Cloudinary URLs
+  userId            String
+  status            ProductStatus @default(PENDING)
+  location          String? // Geolocation
+  condition         String? // Product condition: NEW, LIKE_NEW, VERY_GOOD, GOOD, FAIR
+  city              String?       @db.VarChar(100) // City/Region for detailed location
+  negotiablePrice   Boolean       @default(false)
+  deliveryType      String? // HAND_DELIVERY, SHIPPING_AVAILABLE, PICKUP_ONLY
+  shippingCost      Float? // Shipping cost if applicable
+  contactPhone      String?       @db.VarChar(20) // Secondary contact phone
+  availability      String?       @db.VarChar(200) // Availability schedule
+  preferredContact  String? // CALL, WHATSAPP, MESSAGE
+  brand             String?       @db.VarChar(50) // Brand/Manufacturer
+  model             String?       @db.VarChar(100) // Model/Product variant
+  specifications    Json? // Technical specifications (size, color, capacity, etc.)
+  warranty          String?       @db.VarChar(100) // Warranty information
+  returnAccepted    Boolean       @default(false)
+  tags              Json? // Array of tags for better search
+  availableFrom     DateTime? // When the product becomes available
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  deletedAt         DateTime?
+  views             Int           @default(0)
+
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moderations       Moderation[]
+
+  @@map("products")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  message   String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Moderation {
+  id          String   @id @default(cuid())
+  productId   String
+  moderatorId String
+  action      String // approve or reject
+  comment     String?
+  createdAt   DateTime @default(now())
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  moderator User    @relation(fields: [moderatorId], references: [id])
+
+  @@map("moderations")
+}
