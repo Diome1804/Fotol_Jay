@@ -4,13 +4,15 @@ Plateforme de vente d'articles d'occasion avec photo obligatoire pour garantir l
 
 ## Stack Technique
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: React 18 avec Vite
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **State Management**: Zustand
+- **Routing**: React Router DOM
 - **HTTP Client**: Axios
 - **UI Components**: shadcn/ui
 - **Icons**: Lucide React
+- **Forms**: React Hook Form avec Zod
 
 ## Fonctionnalités
 
@@ -70,38 +72,39 @@ cp .env.example .env.local
 npm run dev
 \`\`\`
 
-5. Ouvrir [http://localhost:3000](http://localhost:3000)
+5. Ouvrir [http://localhost:5173](http://localhost:5173)
 
 ## Configuration
 
 ### Variables d'environnement
 
-- `NEXT_PUBLIC_API_URL`: URL de l'API backend (défaut: http://localhost:3000/api)
+- `VITE_API_URL`: URL de l'API backend (défaut: http://localhost:5000/api)
 
 ## Structure du Projet
 
 \`\`\`
-app/
-├── (auth)/              # Pages d'authentification
-│   ├── login/
-│   └── register/
-├── (main)/              # Pages principales
-│   ├── home/            # Liste des produits
+src/
+├── components/
+│   ├── auth/            # Composants d'authentification
+│   ├── layout/          # Composants de mise en page
+│   ├── products/        # Composants produits
+│   ├── moderation/      # Composants modération
+│   ├── admin/           # Composants admin
+│   └── ui/              # Composants UI réutilisables (shadcn/ui)
+├── pages/               # Pages de l'application
+│   ├── auth/            # Pages d'authentification
 │   ├── products/        # Gestion des produits
-│   ├── notifications/   # Centre de notifications
-│   ├── moderation/      # Panel de modération
-│   └── admin/           # Panel administrateur
-components/
-├── auth/                # Composants d'authentification
-├── layout/              # Composants de mise en page
-├── products/            # Composants produits
-├── moderation/          # Composants modération
-└── admin/               # Composants admin
-lib/
-├── api.ts               # Configuration Axios et endpoints
-└── types.ts             # Types TypeScript
-store/
-└── auth-store.ts        # Store Zustand pour l'authentification
+│   ├── admin.tsx        # Panel administrateur
+│   ├── moderation.tsx   # Panel de modération
+│   ├── notifications.tsx# Centre de notifications
+│   └── home.tsx         # Page d'accueil
+├── lib/
+│   ├── api.ts           # Configuration Axios et endpoints
+│   ├── types.ts         # Types TypeScript
+│   └── utils.ts         # Utilitaires
+├── store/
+│   └── auth-store.ts    # Store Zustand pour l'authentification
+└── App.tsx              # Composant principal
 \`\`\`
 
 ## Design
@@ -123,13 +126,14 @@ L'application communique avec une API backend Node.js/Express. Consultez la docu
 
 ## Déploiement
 
-L'application peut être déployée sur Vercel:
+L'application peut être déployée sur Vercel, Netlify ou tout autre service de déploiement statique:
 
 \`\`\`bash
-vercel deploy
+npm run build
+npm run preview
 \`\`\`
 
-Assurez-vous de configurer les variables d'environnement dans les paramètres du projet Vercel.
+Assurez-vous de configurer les variables d'environnement dans les paramètres du projet.
 
 ## Licence
 
